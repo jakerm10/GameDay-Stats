@@ -11,6 +11,8 @@ import json
 from fastapi import FastAPI
 #allows connection from port 5173 to 8000
 from fastapi.middleware.cors import CORSMiddleware
+from db import get_connection
+from fastapi import HTTPException
 
 #create api
 app = FastAPI()
@@ -27,14 +29,14 @@ app.add_middleware(
 # TEAMS
 #
 
-#load data
-with open("data/teams.json", "r") as file:
-    teams = json.load(file)
-
 #create an endpoint for all teams, GET request
 @app.get("/teams")
 #Executes whenever the endpoint is called
 def get_teams():
+    #creates the connection to the db
+    with get_connection() as conn:
+        #sql query, selects all teams as denoted by fetchall
+        teams = conn.execute("SELECT * FROM teams ORDER BY school").fetchall()
     return teams
 
 #create a team specific endpoint based from the teams directory, uses team_id a paramater
@@ -42,44 +44,47 @@ def get_teams():
 #Execture whenever the endpoint accessed, taking the team_id as parameter
 def get_team(team_id: int):
     #returns only the team we want
-    for team in teams:
-        if team["id"]==team_id:
-            return team
+    with get_connection() as conn:
+        #(team_id,) needs to comma to make into a tuple
+        team = conn.execute("SELECT * FROM teams WHERE id = %s", (team_id,)).fetchone()
     #throw error
-    return {"error": "Team ID not found"}
+    if team is None:
+        raise HTTPException(status_code=404, detail="Team not found")
+    return team
 
 
 #
 # GAMES
 #
-
-with open("data/2026games.json", "r") as file:
-    games = json.load(file)
-
 @app.get("/games")
 def get_games():
+    with get_connection() as conn:
+        games=conn.execute("""SELECT g.*, home.school AS "homeTeam", away.school AS "awayTeam" FROM games AS g
+        LEFT JOIN teams AS home ON g.home_team_id = home.id
+        LEFT JOIN teams AS away ON g.away_team_id = away.id
+        ORDER BY season DESC, week DESC, start_date""").fetchall()
     return games
 
 #create a game specific endpoint based from the games directory, uses game_id a paramater
 @app.get("/games/{game_id}")
 #Execture whenever the endpoint accessed, taking the game_id as parameter
 def get_game(game_id: int):
-    #returns only the game we want
-    for game in games:
-        if game["id"]==game_id:
-            return game
-    #throw error
-    return {"error": "Game ID not found"}
+    with get_connection() as conn:
+        game=conn.execute("""SELECT g.*, home.school AS "homeTeam", away.school AS "awayTeam" FROM games AS g
+        LEFT JOIN teams AS home ON g.home_team_id = home.id
+        LEFT JOIN teams AS away ON g.away_team_id = away.id
+        WHERE g.id = %s""", (game_id,)).fetchone()
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+    return game
 
 #create a game specific endpoint based from the games directory, uses game_id a paramater
 @app.get("/teams/{team_id}/games")
 #Execture whenever the endpoint accessed, taking the game_id as parameter
 def get_gameByTeam(team_id: int):
-    #returns only the game we want
-    team_games=[]
-    for game in games:
-        if game["homeId"]==team_id or game["awayId"]==team_id:
-            team_games.append(game)
-    return team_games
-    #throw error
-    return {"error": "Game ID not found"}
+    with get_connection() as conn:
+        game=conn.execute("""SELECT g.*, home.school AS "homeTeam", away.school AS "awayTeam" FROM games AS g
+        LEFT JOIN teams AS home ON g.home_team_id = home.id
+        LEFT JOIN teams AS away ON g.away_team_id = away.id
+        WHERE home_team_id = %s OR away_team_id = %s""", (team_id,team_id)).fetchall()
+    return game

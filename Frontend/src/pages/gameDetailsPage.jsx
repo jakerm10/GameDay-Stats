@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { getGameByID } from "../services/gameService";
 
@@ -34,7 +35,15 @@ function GameDetailsPage() {
     return(
         <div>
             <h1>{game.id}</h1>
-            <h2>{game.homeTeam} VS {game.awayTeam}</h2>
+            <h2>
+                <Link to={`/teams/${game.home_team_id}`}>
+                    {game.homeTeam} 
+                </Link> 
+                {" "}VS{" "}
+                <Link to={`/teams/${game.away_team_id}`}>
+                    {game.awayTeam}
+                </Link>
+            </h2>
         </div>
     )
 }

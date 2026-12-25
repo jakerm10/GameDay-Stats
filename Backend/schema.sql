@@ -1,0 +1,52 @@
+-- psql gameday_stats -f /Users/jake/Documents/GitHub/GameDay-Stats/Backend/schema.sql
+
+CREATE TABLE IF NOT EXISTS teams (
+    id INT PRIMARY KEY NOT NULL,
+    school TEXT NOT NULL,
+    mascot TEXT,
+    abbreviation TEXT,
+    alternate_names TEXT[],
+    conference TEXT,
+    division TEXT,
+    classification TEXT,
+    color TEXT NOT NULL,
+    alternate_color TEXT NOT NULL,
+    logos TEXT[],
+    twitter TEXT,
+    location JSONB NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS games (
+    id INT PRIMARY KEY NOT NULL,
+    season INT NOT NULL,
+    week INT NOT NULL,
+    season_type TEXT NOT NULL,
+    start_date TIMESTAMPTZ NOT NULL,
+    start_time_TBD BOOLEAN NOT NULL,
+    completed BOOLEAN NOT NULL,
+    neutral_site BOOLEAN NOT NULL,
+    conference_game BOOLEAN NOT NULL,
+    attendance INT,
+    venue_id INT,
+    venue_name TEXT,
+    home_team_id INT REFERENCES teams (id) NOT NULL,
+    home_classification TEXT,
+    home_conference TEXT,
+    home_points INT,
+    home_line_scores INT[],
+    home_postgame_win_probability DOUBLE PRECISION,
+    home_pregame_elo DOUBLE PRECISION,
+    home_postgame_elo DOUBLE PRECISION,
+    away_team_id INT REFERENCES teams (id) NOT NULL,
+    away_classification TEXT,
+    away_conference TEXT,
+    away_points INT,
+    away_line_scores INT[],
+    away_postgame_win_probability DOUBLE PRECISION,
+    away_pregame_elo DOUBLE PRECISION,
+    away_postgame_elo DOUBLE PRECISION,
+    excitement_index DOUBLE PRECISION,
+    --highlights ,
+    notes TEXT,
+    playoff JSONB
+)

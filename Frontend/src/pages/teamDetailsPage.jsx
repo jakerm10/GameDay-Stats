@@ -53,8 +53,9 @@ function TeamDetailsPage() {
     if (teamerror || gameerror) return <h1>Error loading team data: {teamerror || gameerror}</h1>
     return(
         <div>
-            <img src={team.logos[0]}/>
+            <img src={team.logos?.[0]}/>
             <h1>{team.school}</h1>
+            
             <h2>{team.location.city}, {team.location.state}</h2>
             {games.map((game) => (
                 <div key={game.id}>
