@@ -8,7 +8,7 @@ load_dotenv()
 CFBD_API_KEY=os.getenv("CFBD_API_KEY")
 
 #Change to True if want to reupdate the data
-GETDATA=False
+GETDATA=True
 
 if(GETDATA):
     #api path
@@ -18,7 +18,7 @@ if(GETDATA):
     }
     #any parameters needed
     params = {
-        "year":2026
+        "year":2025
     }
     #what the api returns
     response = requests.get(
@@ -31,7 +31,7 @@ if(GETDATA):
         #store the data from the api in an object
         data = response.json()
         #take the data and (W)rite to the file
-        with open(f"{2026}games.json", "w") as file:
+        with open(f"{2025}games.json", "w") as file:
             json.dump(data, file, indent=4)
         print(data)
     #error

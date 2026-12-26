@@ -34,8 +34,7 @@ function GameDetailsPage() {
     if (error) return <h1>Error loading game data: {error}</h1>
     return(
         <div>
-            <h1>{game.id}</h1>
-            <h2>
+            <h1>
                 <Link to={`/teams/${game.home_team_id}`}>
                     {game.homeTeam} 
                 </Link> 
@@ -43,7 +42,7 @@ function GameDetailsPage() {
                 <Link to={`/teams/${game.away_team_id}`}>
                     {game.awayTeam}
                 </Link>
-            </h2>
+            </h1>
         </div>
     )
 }

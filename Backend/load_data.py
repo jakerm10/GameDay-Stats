@@ -9,8 +9,10 @@ import json
 with open("data/teams.json", "r") as file:
     teams = json.load(file)
 
-with open("data/2026games.json", "r") as file:
-    games = json.load(file)
+games = []
+for year in [2025, 2026]:
+    with open(f"data/{year}games.json", "r") as file:
+        games += json.load(file)
 
 with get_connection() as conn:  # commits if the block succeeds, if it fails doesn' commit
     for team in teams: #loop through all teams

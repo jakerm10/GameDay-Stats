@@ -36,7 +36,6 @@ function TeamsPage() {
   if (error) return <h1>Error loading teams: {error}</h1>
   return(
     <div>
-      <h1>Gameday Stats</h1>
       <h2>College Football Teams</h2>
       {/*map creates an instance of all the items in the array, for all elements in the team variable do the following*/}
       {teams.map((team) =>(

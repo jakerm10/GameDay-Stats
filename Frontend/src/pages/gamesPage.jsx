@@ -12,6 +12,8 @@ function GamesPage() {
   //creates error and setError, the error and the func to update
   const [error, setError] = useState(null); //no error until one is found
 
+  const [selectedYear, setSelectedYear] = useState('2026');
+
   //after render run
   useEffect(() => {
     //create the function asynch because the page should still load even if the teams haven't loaded in yet
@@ -19,7 +21,7 @@ function GamesPage() {
       //attempt to get the teams from the imported function, store as a value in data, then set the teams variable using the
       //func defined above
       try {
-        const data = await getGames();
+        const data = await getGames(selectedYear);
         setGames(data);
       } catch (err) { //if there's an error, assign it here
         setError(err.message);
@@ -29,15 +31,21 @@ function GamesPage() {
     }
     //call the function just defined
     loadGames();
-  }, []); //[] tells to run when first mounts rather than after every render
+  }, [selectedYear]); //[] tells to run when first mounts rather than after every render
 
   //return statements
   if (loading) return <h1>Loading Games...</h1>
   if (error) return <h1>Error loading games: {error}</h1>
   return(
     <div>
-      <h1>Gameday Stats</h1>
       <h2>College Football Games</h2>
+      <label>
+        Select a Year:{' '}
+        <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)}>
+        <option value="2026">2026</option>
+        <option value="2025">2025</option>
+        </select>
+      </label>
       {/*map creates an instance of all the items in the array, for all elements in the team variable do the following*/}
       {games.map((game) =>(
         <div key={game.id}> {/*Creates the unique identifier for each instance*/}
