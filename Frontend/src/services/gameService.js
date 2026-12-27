@@ -19,8 +19,8 @@ export async function getGameByID(gameId) {
     return await response.json();
 }
 
-export async function getGamesByTeam(teamId) {
-    const response = await fetch(`${API_URL}/teams/${teamId}/games`);
+export async function getGamesByTeam(teamId, season) {
+    const response = await fetch(`${API_URL}/teams/${teamId}/games?season=${season}`);
     if (!response.ok) {
         throw new Error("Failed to fetch game data");
     }

@@ -8,7 +8,7 @@ load_dotenv()
 CFBD_API_KEY=os.getenv("CFBD_API_KEY")
 
 #Change to True if want to reupdate the data
-GETDATA=True
+GETDATA=False
 
 if(GETDATA):
     #api path

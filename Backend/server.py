@@ -87,10 +87,17 @@ def get_game(game_id: int):
 #create a game specific endpoint based from the games directory, uses game_id a paramater
 @app.get("/teams/{team_id}/games")
 #Execture whenever the endpoint accessed, taking the game_id as parameter
-def get_gameByTeam(team_id: int):
+def get_gameByTeam(team_id: int, season: int | None = None):
     with get_connection() as conn:
-        game=conn.execute("""SELECT g.*, home.school AS "homeTeam", away.school AS "awayTeam" FROM games AS g
+        query = """SELECT g.*, home.school AS "homeTeam", away.school AS "awayTeam" FROM games AS g
         LEFT JOIN teams AS home ON g.home_team_id = home.id
         LEFT JOIN teams AS away ON g.away_team_id = away.id
-        WHERE home_team_id = %s OR away_team_id = %s""", (team_id,team_id)).fetchall()
+        WHERE (g.home_team_id = %s OR g.away_team_id = %s)"""
+        values=[team_id, team_id] #needs to have two because %s is used twice above, the one below is optional
+        if season is not None:
+            query += " AND g.season =%s"
+            values.append(season)
+        query += " ORDER BY g.start_date DESC"
+        with get_connection() as conn:
+            game = conn.execute(query, values).fetchall()
     return game
