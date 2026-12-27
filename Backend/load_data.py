@@ -10,7 +10,7 @@ with open("data/teams.json", "r") as file:
     teams = json.load(file)
 
 games = []
-for year in [2025, 2026]:
+for year in range(2000, 2027):
     with open(f"data/{year}games.json", "r") as file:
         games += json.load(file)
 

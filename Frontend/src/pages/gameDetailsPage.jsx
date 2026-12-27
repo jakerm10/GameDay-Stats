@@ -35,6 +35,7 @@ function GameDetailsPage() {
     return(
         <div>
             <h1>
+                {game.home_points}{" "}
                 <Link to={`/teams/${game.home_team_id}`}>
                     {game.homeTeam} 
                 </Link> 
@@ -42,7 +43,19 @@ function GameDetailsPage() {
                 <Link to={`/teams/${game.away_team_id}`}>
                     {game.awayTeam}
                 </Link>
+                {" "}{game.away_points}
             </h1>
+
+            {game.playoff == null
+                ? 
+                <h2>
+                    Week{" "}{game.week}, {game.season}
+                </h2>
+                : 
+                <h2>
+                    Playoffs {game.season}
+                </h2>
+                }
         </div>
     )
 }

@@ -1,6 +1,6 @@
-import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";//////////////////////////////
 import { Link } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import { getTeamByID } from "../services/teamService";
 import { getGamesByTeam } from "../services/gameService";
@@ -20,7 +20,13 @@ function TeamDetailsPage() {
     //creates error and setError, the error and the func to update
     const [gameerror, setGameError] = useState(null); //no error until one is found
 
-    const [selectedYear, setSelectedYear] = useState('2026');
+    const [searchParams, setSearchParams] = useSearchParams();///////////////////////////
+    const selectedYear = searchParams.get("year") ?? "2026";// if null use 2026//////////////////////
+
+
+    const start = 2000;
+    const end = 2026;
+    const yearrange = Array.from({ length: end - start + 1 }, (_, i) => start + i);
 
 
     useEffect(() => {
@@ -64,15 +70,16 @@ function TeamDetailsPage() {
                 ? <p>No team location found</p>
                 : <h2>{team.location.city}, {team.location.state}</h2>}
             {games == ""
-                ? <p>No games found</p>
-                : 
+                ? <p>No games found for the {selectedYear} season</p>
+                : ""}
                 <label>
                     Select a Year:{' '}
-                    <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)}>
-                        <option value="2026">2026</option>
-                        <option value="2025">2025</option>
+                    <select value={selectedYear} onChange={(e) => setSearchParams({ year: e.target.value })}> {/*/////////////// */}
+                        {yearrange.map((yearcur) => (
+                            <option key={yearcur} value={`${yearcur}`}>{yearcur}</option>
+                        ))}
                     </select>
-                </label>}
+                </label>
             {games.map((game) => (
                 <div key={game.id}>
                     <Link to={`/games/${game.id}`}>

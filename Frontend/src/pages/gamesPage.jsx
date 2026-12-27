@@ -14,6 +14,11 @@ function GamesPage() {
 
   const [selectedYear, setSelectedYear] = useState('2026');
 
+
+  const start = 2000;
+  const end = 2026;
+  const yearrange = Array.from({ length: end - start + 1 }, (_, i) => start + i);
+
   //after render run
   useEffect(() => {
     //create the function asynch because the page should still load even if the teams haven't loaded in yet
@@ -39,19 +44,30 @@ function GamesPage() {
   return(
     <div>
       <h2>College Football Games</h2>
-      <label>
-        Select a Year:{' '}
-        <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)}>
-        <option value="2026">2026</option>
-        <option value="2025">2025</option>
-        </select>
-      </label>
+      {games == ""
+        ? <p>No games found for the {selectedYear} season</p>
+        : ""}
+        <label>
+            Select a Year:{' '}
+            <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)}>
+                {yearrange.map((yearcur) => (
+                    <option key={yearcur} value={`${yearcur}`}>{yearcur}</option>
+                ))}
+            </select>
+        </label>
       {/*map creates an instance of all the items in the array, for all elements in the team variable do the following*/}
       {games.map((game) =>(
         <div key={game.id}> {/*Creates the unique identifier for each instance*/}
-            <Link to={`/games/${game.id}`}> {/*Creates a link between pages, dynamically takes in the teamid*/}
-                <h3>{game.homeTeam} VS {game.awayTeam}</h3>
-            </Link>
+            {game.playoff != null
+                ? 
+                <Link to={`/games/${game.id}`}> {/*Creates a link between pages, dynamically takes in the teamid*/}
+                    <h3>{game.homeTeam} VS {game.awayTeam}*</h3>
+                </Link>
+                :
+                <Link to={`/games/${game.id}`}> {/*Creates a link between pages, dynamically takes in the teamid*/}
+                    <h3>{game.homeTeam} VS {game.awayTeam}</h3>
+                </Link>
+            }
         </div>
       ))}
     </div>
